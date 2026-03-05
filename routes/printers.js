@@ -113,9 +113,18 @@ async function executeDirectPrint(printer, data) {
                 data.items.forEach(i => {
                     if (isK) big(true);
 
+                    // Resolve the correct display name for mix items
+                    const isMixItem = (i.type || '').toLowerCase() === 'mix';
+                    const plateTypeDisplay = isMixItem
+                        ? (i.plateType === 'sandwich' ? 'SANDWICH MIX' : i.plateType === 'shawarma' ? 'SHAWARMA MIX' : i.plateType === 'plate' ? 'PLAT MIX' : (i.name || 'MIX'))
+                        : (i.name || '');
+
+                    const displayName = isMixItem ? plateTypeDisplay : (i.name || '');
+                    const breadStr = i.breadType ? ` [${i.breadType}]` : '';
+
                     // Quantity First Format: 1x Name
                     const qtyStr = `${i.quantity}x `;
-                    const nameStr = i.name + (i.breadType ? ` ${i.breadType}` : "");
+                    const nameStr = displayName + breadStr;
 
                     if (!isK && i.price) {
                         // 1x Name (Price DZ)
@@ -136,10 +145,38 @@ async function executeDirectPrint(printer, data) {
                         line(`  [${ingredientsStr}]`);
                     }
 
-                    // Print addons
+                    // Print free addons (selectedAddons - already resolved to names by printToKitchen)
                     if (i.selectedAddons?.length) {
                         i.selectedAddons.forEach(addon => {
                             line(`  + ${addon}`);
+                        });
+                    }
+
+                    // Print paid addons with qty (if not already resolved into selectedAddons)
+                    // This handles the case where executeDirectPrint is called directly (not via printToKitchen)
+                    if (i.paidAddonsWithQty && Object.keys(i.paidAddonsWithQty).length > 0) {
+                        // selectedAddons already has resolved paid addons if via printToKitchen
+                        // Only print raw paidAddonsWithQty if selectedAddons doesn't already include them
+                        const alreadyResolved = i.selectedAddons && i.selectedAddons.some(a => a.includes('x'));
+                        if (!alreadyResolved) {
+                            Object.entries(i.paidAddonsWithQty).forEach(([id, qty]) => {
+                                line(`  + ID:${id} x${qty}`);
+                            });
+                        }
+                    }
+
+                    // Print custom ingredients from mix builder (makhzon)
+                    if (i.customIngredients && i.customIngredients.length > 0) {
+                        if (isK) {
+                            line(`  ------`);
+                        }
+                        i.customIngredients.forEach(ci => {
+                            const ciLine = `  -> ${ci.name} x${ci.quantity}`;
+                            if (isK) {
+                                bold(true); line(ciLine); bold(false);
+                            } else {
+                                line(`${ciLine} (+${ci.price * ci.quantity} DZ)`);
+                            }
                         });
                     }
 
@@ -157,6 +194,7 @@ async function executeDirectPrint(printer, data) {
                         }
                     }
                 });
+
 
                 if (data.total) {
                     line("--------------------------------");
