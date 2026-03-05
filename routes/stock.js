@@ -16,7 +16,7 @@ router.post('/', async (req, res) => {
     const item = new StockItem(req.body);
     try {
         const newItem = await item.save();
-        syncStockToSheet(newItem); // Background sync
+        syncStockToSheet(newItem).catch(err => console.error('Stock sheet sync failed:', err)); // Background sync
         res.status(201).json(newItem);
     } catch (err) {
         res.status(400).json({ message: err.message });
@@ -26,6 +26,9 @@ router.post('/', async (req, res) => {
 router.patch('/:id', async (req, res) => {
     try {
         const item = await StockItem.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        if (item) {
+            syncStockToSheet(item).catch(err => console.error('Stock sheet sync failed:', err));
+        }
         res.json(item);
     } catch (err) {
         res.status(400).json({ message: err.message });

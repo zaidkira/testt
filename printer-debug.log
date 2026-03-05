@@ -1,0 +1,38 @@
+[2026-02-02T19:44:53.140Z] Processing Print Order: 1
+[2026-02-02T19:44:53.229Z] Emitting remote-print for طابعة السندويتش
+[2026-02-02T19:44:56.241Z] Emitting remote-print for طابعة الكاشير (إجمالية)
+[2026-02-02T19:44:59.253Z] Print results: [{"printer":"طابعة السندويتش","status":"error","error":"Printer Timeout"},{"printer":"طابعة الكاشير (إجمالية)","status":"error","error":"Printer Timeout"}]
+[2026-02-02T19:47:34.315Z] Processing Print Order: 1
+[2026-02-02T19:47:34.410Z] Emitting remote-print for طابعة السندويتش
+[2026-02-02T19:47:37.438Z] Emitting remote-print for طابعة الكاشير (إجمالية)
+[2026-02-02T19:47:40.458Z] Print results: [{"printer":"طابعة السندويتش","status":"error","error":"Printer Timeout"},{"printer":"طابعة الكاشير (إجمالية)","status":"error","error":"Printer Timeout"}]
+[2026-02-05T22:46:41.763Z] Emitting remote-print for طابعة السندويتش
+[2026-02-05T22:46:44.770Z] Emitting remote-print for الطابعة المركزية
+[2026-02-05T22:59:40.042Z] Emitting remote-print for طابعة السندويتش
+[2026-02-05T22:59:43.057Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T00:24:46.843Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T00:24:49.888Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T00:31:17.214Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T00:31:20.222Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T00:47:17.992Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T00:47:21.021Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T00:55:44.261Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T00:55:47.296Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T02:04:55.240Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T02:04:58.261Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T02:08:18.023Z] Emitting remote-print to طابعة السندويتش
+[2026-02-06T02:08:18.028Z] Emitting remote-print to الطابعة المركزية
+[2026-02-06T02:46:39.492Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T02:46:42.572Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T02:50:41.367Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T02:50:44.379Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T02:57:34.964Z] Emitting remote-print for طابعة السندويتش
+[2026-02-06T02:57:37.978Z] Emitting remote-print for الطابعة المركزية
+[2026-02-06T12:57:31.548Z] Emitting remote-print to طابعة السندويتش
+[2026-02-06T12:57:31.551Z] Emitting remote-print to طابعة الشاورما
+[2026-02-06T12:57:31.552Z] Emitting remote-print to الطابعة المركزية
+[2026-02-06T12:57:32.390Z] Emitting remote-print to طابعة السندويتش
+[2026-02-06T12:57:32.391Z] Emitting remote-print to الطابعة المركزية
+[2026-02-06T12:59:32.584Z] Emitting remote-print to طابعة السندويتش
+[2026-02-06T12:59:32.585Z] Emitting remote-print to طابعة الشاورما
+[2026-02-06T12:59:32.586Z] Emitting remote-print to الطابعة المركزية

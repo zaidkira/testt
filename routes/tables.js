@@ -1,6 +1,47 @@
 const express = require('express');
 const router = express.Router();
 const Table = require('../models/Table');
+const Order = require('../models/Order');
+
+const reconcileTables = async (io) => {
+    try {
+        const tables = await Table.find();
+        for (const table of tables) {
+            const pendingOrdersCount = await Order.countDocuments({
+                tableId: table.number,
+                status: 'pending',
+                archived: { $ne: true }
+            });
+
+            if (pendingOrdersCount === 0 && table.status === 'occupied') {
+                table.status = 'available';
+                await table.save();
+                if (io) io.emit('table-updated', table);
+                console.log(`[Reconcile] Reset Table ${table.number} to available (No pending orders)`);
+            } else if (pendingOrdersCount > 0 && table.status === 'available') {
+                table.status = 'occupied';
+                await table.save();
+                if (io) io.emit('table-updated', table);
+                console.log(`[Reconcile] Set Table ${table.number} to occupied (Found pending orders)`);
+            }
+        }
+
+        // --- PART 2: Reconcile Paid Orders (Fix History) ---
+        // Find paid orders that are missing the paidAt field
+        const missingPaidAt = await Order.find({ status: 'paid', paidAt: { $exists: false } });
+        if (missingPaidAt.length > 0) {
+            console.log(`[Reconcile] Fixing ${missingPaidAt.length} orders missing paidAt date...`);
+            for (const order of missingPaidAt) {
+                // Fallback: Use updatedAt or timestamp
+                order.paidAt = order.updatedAt || order.timestamp;
+                await order.save();
+            }
+        }
+
+    } catch (err) {
+        console.error('[Reconcile Error]', err);
+    }
+};
 
 // Get all tables
 router.get('/', async (req, res) => {
@@ -18,6 +59,18 @@ router.get('/', async (req, res) => {
         res.json(tables);
     } catch (err) {
         res.status(500).json({ message: err.message });
+    }
+});
+
+// Reconcile tables manually
+router.get('/reconcile', async (req, res) => {
+    try {
+        const io = req.app.get('socketio');
+        await reconcileTables(io);
+        const tables = await Table.find().sort({ number: 1 });
+        res.json({ success: true, tables });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
     }
 });
 
@@ -71,3 +124,4 @@ router.delete('/last', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.reconcileTables = reconcileTables;

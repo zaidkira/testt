@@ -12,12 +12,24 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "arabic-reshaper": "^1.1.0",
+    "bcryptjs": "^3.0.3",
+    "bidi-js": "^1.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
+    "esc-pos-encoder": "^3.0.0",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
     "google-auth-library": "^10.5.0",
-    "google-spreadsheet": "^5.0.2",
+    "google-spreadsheet": "^4.1.2",
+    "helmet": "^8.1.0",
+    "iconv-lite": "^0.7.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.5",
-    "socket.io": "^4.8.3"
+    "node-cron": "^4.2.1",
+    "pureimage": "^0.4.18",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "validator": "^13.15.26"
   }
 }

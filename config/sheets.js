@@ -10,6 +10,16 @@ function getAuth() {
     });
 }
 
+function handleSheetError(err, context) {
+    if (err.response && err.response.status === 403) {
+        console.warn(`\n⚠️ [Google Sheets] PERMISSION DENIED (${context})`);
+        console.warn(`   Please share the Google Sheet (${process.env.GOOGLE_SHEET_ID}) with the following email:`);
+        console.warn(`   👉 ${process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL}\n`);
+    } else {
+        console.error(`❌ [Google Sheets] Error in ${context}: ${err.message}`);
+    }
+}
+
 // Get or create a sheet by title
 async function getOrCreateSheet(doc, title, headers) {
 
@@ -36,9 +46,9 @@ async function syncOrderToSheet(order) {
 
         await sheet.addRow({
             'Order ID': order._id.toString(),
-            'Date': order.timestamp.toLocaleString(),
+            'Date': new Date(order.timestamp).toLocaleString('ar-MA'),
             'Type': order.type || 'dine-in',
-            'Table': order.tableId === 0 ? 'سفري' : (order.tableId || 'N/A'),
+            'Table': order.tableId || 'N/A',
             'Serveur': order.serveurName || 'N/A',
             'Cashier': order.caissierName || 'N/A',
             'Total': order.total,
@@ -46,8 +56,8 @@ async function syncOrderToSheet(order) {
             'Notes': order.notes || ''
         });
         console.log('Order synced to Google Sheets');
-    } catch (error) {
-        console.error('Error syncing order to Google Sheets:', error);
+    } catch (err) {
+        handleSheetError(err, 'syncOrderToSheet');
     }
 }
 
@@ -71,7 +81,7 @@ async function syncMenuItemToSheet(menuItem) {
         });
         console.log('Menu item synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing menu item to Google Sheets:', error);
+        handleSheetError(error, 'syncMenuItemToSheet');
     }
 }
 
@@ -96,7 +106,7 @@ async function syncUserToSheet(user) {
         });
         console.log('User synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing user to Google Sheets:', error);
+        handleSheetError(error, 'syncUserToSheet');
     }
 }
 
@@ -120,7 +130,7 @@ async function syncStockToSheet(item) {
         });
         console.log('Stock synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing stock to Google Sheets:', error);
+        handleSheetError(error, 'syncStockToSheet');
     }
 }
 
@@ -144,7 +154,7 @@ async function syncSupplierToSheet(supplier) {
         });
         console.log('Supplier synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing supplier to Google Sheets:', error);
+        handleSheetError(error, 'syncSupplierToSheet');
     }
 }
 
@@ -168,7 +178,7 @@ async function syncExpenseToSheet(expense) {
         });
         console.log('Expense synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing expense to Google Sheets:', error);
+        handleSheetError(error, 'syncExpenseToSheet');
     }
 }
 
@@ -192,7 +202,60 @@ async function syncReviewToSheet(review) {
         });
         console.log('Review synced to Google Sheets');
     } catch (error) {
-        console.error('Error syncing review to Google Sheets:', error);
+        handleSheetError(error, 'syncReviewToSheet');
+    }
+}
+
+// Get Reviews from Google Sheets
+async function getReviewsFromSheet() {
+    try {
+        const serviceAccountAuth = getAuth();
+        const doc = new GoogleSpreadsheet(process.env.GOOGLE_SHEET_ID, serviceAccountAuth);
+        await doc.loadInfo();
+
+        const sheet = doc.sheetsByTitle['Reviews (التقييمات)'];
+        if (!sheet) return [];
+
+        const rows = await sheet.getRows();
+        return rows.map(row => ({
+            id: row.get('ID'),
+            timestamp: new Date(row.get('Date')),
+            name: row.get('Name'),
+            rating: parseInt(row.get('Rating')),
+            text: row.get('Text')
+        }));
+    } catch (error) {
+        handleSheetError(error, 'getReviewsFromSheet');
+        return [];
+    }
+}
+
+// Sync Daily Summary to Google Sheets
+async function syncDailyStatsToSheet(stats) {
+    try {
+        const serviceAccountAuth = getAuth();
+        const doc = new GoogleSpreadsheet(process.env.GOOGLE_SHEET_ID, serviceAccountAuth);
+        await doc.loadInfo();
+
+        const sheet = await getOrCreateSheet(doc, 'Daily Reports (التقارير اليومية)', [
+            'Date', 'Total Revenue', 'Today Revenue', 'Orders Count'
+        ]);
+
+        // If running at 3 AM, the date should be "Yesterday"
+        const reportDate = new Date();
+        if (reportDate.getHours() < 6) {
+            reportDate.setDate(reportDate.getDate() - 1);
+        }
+
+        await sheet.addRow({
+            'Date': reportDate.toLocaleDateString('ar-DZ'),
+            'Total Revenue': stats.totalRevenue || 0,
+            'Today Revenue': stats.todayRevenue || 0,
+            'Orders Count': stats.todayCount || stats.totalOrdersCount || 0
+        });
+        console.log('Daily stats synced to Google Sheets for date:', reportDate.toLocaleDateString('ar-DZ'));
+    } catch (error) {
+        handleSheetError(error, 'syncDailyStatsToSheet');
     }
 }
 
@@ -203,5 +266,7 @@ module.exports = {
     syncStockToSheet,
     syncSupplierToSheet,
     syncExpenseToSheet,
-    syncReviewToSheet
+    syncReviewToSheet,
+    syncDailyStatsToSheet,
+    getReviewsFromSheet
 };

@@ -5,9 +5,9 @@ const User = require('./models/User');
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/gambitafood';
 
 const defaultUsers = [
-    { username: 'serveur1', password: '1234', role: 'serveur', name: 'أحمد' },
-    { username: 'serveur2', password: '1234', role: 'serveur', name: 'محمد' },
-    { username: 'caissier', password: '1234', role: 'caissier', name: 'كريم' },
+    { username: 'serveur1', password: '12345', role: 'serveur', name: 'أحمد' },
+    { username: 'serveur2', password: '12345', role: 'serveur', name: 'محمد' },
+    { username: 'caissier', password: '12345', role: 'caissier', name: 'كريم' },
     { username: 'admin', password: 'admin', role: 'admin', name: 'المدير' },
 ];
 

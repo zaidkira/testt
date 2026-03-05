@@ -11,8 +11,8 @@ const defaultUsers = [
 ];
 
 const defaultMenuItems = [
-    { name: 'سندويتش دجاج', type: 'sandwich', price: 25, ingredients: ['خبز', 'دجاج', 'خضار'] },
-    { name: 'سندويتش لحم', type: 'sandwich', price: 30, ingredients: ['خبز', 'لحم', 'خضار'] },
+    { name: 'سندويتش دجاج', type: 'sandwich', price: 25, ingredients: ['مطلوع', 'دجاج', 'خضار'] },
+    { name: 'سندويتش لحم', type: 'sandwich', price: 30, ingredients: ['مطلوع', 'لحم', 'خضار'] },
     { name: 'شاورما دجاج', type: 'shawarma', price: 35, ingredients: ['خبز', 'دجاج', 'صلصة'] },
     { name: 'شاورما لحم', type: 'shawarma', price: 40, ingredients: ['خبز', 'لحم', 'صلصة'] },
     { name: 'عصير برتقال', type: 'drink', price: 10 },

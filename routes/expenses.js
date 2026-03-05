@@ -16,7 +16,7 @@ router.post('/', async (req, res) => {
     const expense = new Expense(req.body);
     try {
         const newExpense = await expense.save();
-        syncExpenseToSheet(newExpense); // Background sync
+        syncExpenseToSheet(newExpense).catch(err => console.error('Expense sheet sync failed:', err)); // Background sync
         res.status(201).json(newExpense);
     } catch (err) {
         res.status(400).json({ message: err.message });

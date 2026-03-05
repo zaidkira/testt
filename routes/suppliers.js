@@ -16,7 +16,7 @@ router.post('/', async (req, res) => {
     const supplier = new Supplier(req.body);
     try {
         const newSupplier = await supplier.save();
-        syncSupplierToSheet(newSupplier); // Background sync
+        syncSupplierToSheet(newSupplier).catch(err => console.error('Supplier sheet sync failed:', err)); // Background sync
         res.status(201).json(newSupplier);
     } catch (err) {
         res.status(400).json({ message: err.message });
@@ -26,6 +26,9 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try {
         const supplier = await Supplier.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        if (supplier) {
+            syncSupplierToSheet(supplier).catch(err => console.error('Supplier sheet sync failed:', err));
+        }
         res.json(supplier);
     } catch (err) {
         res.status(400).json({ message: err.message });
