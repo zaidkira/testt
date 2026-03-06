@@ -113,70 +113,48 @@ async function executeDirectPrint(printer, data) {
                 data.items.forEach(i => {
                     if (isK) big(true);
 
-                    // Resolve the correct display name for mix items
-                    const isMixItem = (i.type || '').toLowerCase() === 'mix';
-                    const plateTypeDisplay = isMixItem
-                        ? (i.plateType === 'sandwich' ? 'SANDWICH MIX' : i.plateType === 'shawarma' ? 'SHAWARMA MIX' : i.plateType === 'plate' ? 'PLAT MIX' : (i.name || 'MIX'))
-                        : (i.name || '');
-
-                    const displayName = isMixItem ? plateTypeDisplay : (i.name || '');
-                    const breadStr = i.breadType ? ` [${i.breadType}]` : '';
+                    // Resolve proper display name for mix items
+                    const plateLabel = i.plateType === 'sandwich' ? 'Sandwich Mix'
+                        : i.plateType === 'shawarma' ? 'Shawarma Mix'
+                            : i.plateType === 'plate' ? 'Plat Mix'
+                                : null;
 
                     // Quantity First Format: 1x Name
                     const qtyStr = `${i.quantity}x `;
-                    const nameStr = displayName + breadStr;
+                    const baseName = plateLabel || i.name || '?';
+                    const nameStr = baseName + (i.breadType ? ` [${i.breadType}]` : "");
 
                     if (!isK && i.price) {
-                        // 1x Name (Price DZ)
+                        // 1x Name (Price DZ) — Invoice format
                         bold(true); writeText(qtyStr, false); bold(false);
                         writeText(nameStr, false);
                         line(` (${i.price} DZ)`);
                     } else {
-                        // 1x Name (Kitchen format)
+                        // 1x Name — Kitchen format
                         bold(true); writeText(qtyStr, false); bold(false);
                         line(nameStr);
                     }
 
                     if (isK) big(false);
 
-                    // Print Ingredients (Kitchen only)
+                    // Print recipe Ingredients (from menu item definition - Kitchen only)
                     if (isK && i.ingredients && i.ingredients.length > 0) {
                         const ingredientsStr = i.ingredients.map(ing => translateText(ing)).join(', ');
                         line(`  [${ingredientsStr}]`);
                     }
 
-                    // Print free addons (selectedAddons - already resolved to names by printToKitchen)
+                    // Print free addons (resolved names already merged here)
                     if (i.selectedAddons?.length) {
                         i.selectedAddons.forEach(addon => {
                             line(`  + ${addon}`);
                         });
                     }
 
-                    // Print paid addons with qty (if not already resolved into selectedAddons)
-                    // This handles the case where executeDirectPrint is called directly (not via printToKitchen)
-                    if (i.paidAddonsWithQty && Object.keys(i.paidAddonsWithQty).length > 0) {
-                        // selectedAddons already has resolved paid addons if via printToKitchen
-                        // Only print raw paidAddonsWithQty if selectedAddons doesn't already include them
-                        const alreadyResolved = i.selectedAddons && i.selectedAddons.some(a => a.includes('x'));
-                        if (!alreadyResolved) {
-                            Object.entries(i.paidAddonsWithQty).forEach(([id, qty]) => {
-                                line(`  + ID:${id} x${qty}`);
-                            });
-                        }
-                    }
-
-                    // Print custom ingredients from mix builder (makhzon)
+                    // Print custom ingredients (from Mix builder)
                     if (i.customIngredients && i.customIngredients.length > 0) {
-                        if (isK) {
-                            line(`  ------`);
-                        }
+                        line(`  ---- Ingredients ----`);
                         i.customIngredients.forEach(ci => {
-                            const ciLine = `  -> ${ci.name} x${ci.quantity}`;
-                            if (isK) {
-                                bold(true); line(ciLine); bold(false);
-                            } else {
-                                line(`${ciLine} (+${ci.price * ci.quantity} DZ)`);
-                            }
+                            line(`  > ${ci.name} x${ci.quantity}`);
                         });
                     }
 
@@ -330,6 +308,8 @@ const printToKitchen = async (data) => {
                 ...i,
                 selectedAddons: resolvedAddons,
                 ingredients: i.ingredients || [],
+                customIngredients: i.customIngredients || [],
+                plateType: i.plateType || null,
                 notes: i.notes || ''
             };
         });
